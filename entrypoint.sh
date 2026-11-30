@@ -42,7 +42,9 @@ fail() {
 # repo's "latest" release.
 
 resolve_tag() {
-  local ref="${GITHUB_ACTION_REF:-}"
+  # Hardened mirror: GITHUB_ACTION_REF names a mirror ref, so pin to the
+  # upstream release this mirror version was built from.
+  local ref="v0.9.9"
   if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     printf '%s' "$ref"
     return
