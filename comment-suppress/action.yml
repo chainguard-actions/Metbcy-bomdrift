@@ -17,9 +17,11 @@ description: |
   action checks itself that the event came from a PR comment and that
   the body parses as `/bomdrift suppress <ID>`; non-matching events
   exit cleanly without committing anything.
+
 branding:
   icon: shield
   color: blue
+
 inputs:
   baseline-path:
     description: |
@@ -39,6 +41,7 @@ inputs:
       Sigstore signature before running it. Same default + opt-out as
       the main action.
     default: 'true'
+
 runs:
   using: composite
   steps:
@@ -64,7 +67,7 @@ runs:
       uses: chainguard-actions/sigstore-cosign-installer@4b87fb11ae8e101b1d73261d3c5f2e16e97e6200 # v3
     - name: Run bomdrift comment-suppress
       shell: bash
-      run: "$GITHUB_ACTION_PATH/entrypoint.sh"
+      run: '"$GITHUB_ACTION_PATH/entrypoint.sh"'
       env:
         BASELINE_PATH: ${{ inputs.baseline-path }}
         VERIFY_SIGNATURES: ${{ inputs.verify-signatures }}
