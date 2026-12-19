@@ -16,45 +16,29 @@ Action **Metbcy--bomdrift--comment-suppress/v0.9.9** was hardened automatically.
 
 ### unpinned-uses (severity: high)
 
-action.yml composite step references an action by mutable tag instead of a 40-char commit SHA: `uses: sigstore/cosign-installer@v3`.
+action.yml uses a composite step pinned to a mutable tag, not a full 40-character commit SHA: `uses: sigstore/cosign-installer@v3`. Pin it to a commit SHA, e.g. `sigstore/cosign-installer@<sha> # v3`.
 
 Locations:
 
-- `action.yml:50`
+- `action.yml:52`
 
 ### script-injection (severity: high)
 
-Sub-rule (a): a GitHub Actions expression is interpolated directly into a run: block: `run: ${{ github.action_path }}/entrypoint.sh`. Pass it via env (e.g. use "$GITHUB_ACTION_PATH/entrypoint.sh") instead.
+Rule (a), direct expression interpolation: the 'Run bomdrift comment-suppress' step puts a GitHub Actions expression straight into its run: script: `run: ${{ github.action_path }}/entrypoint.sh`. Pass it through an env var or use the shell-provided path, and quote it: `run: "$GITHUB_ACTION_PATH/entrypoint.sh"`.
 
 Locations:
 
-- `action.yml:53`
+- `action.yml:55`
 
 ### prior-fix (severity: high)
 
 Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
 ```diff
 diff --git a/comment-suppress/action.yml b/comment-suppress/action.yml
-index 03250fa..9c9de7b 100644
+index 03250fa..357c7a5 100644
 --- a/comment-suppress/action.yml
 +++ b/comment-suppress/action.yml
-@@ -17,11 +17,9 @@ description: |
-   action checks itself that the event came from a PR comment and that
-   the body parses as `/bomdrift suppress <ID>`; non-matching events
-   exit cleanly without committing anything.
--
- branding:
-   icon: shield
-   color: blue
--
- inputs:
-   baseline-path:
-     description: |
-@@ -41,16 +39,32 @@ inputs:
-       Sigstore signature before running it. Same default + opt-out as
-       the main action.
-     default: 'true'
--
+@@ -45,12 +45,12 @@ inputs:
  runs:
    using: composite
    steps:
@@ -64,7 +48,7 @@ index 03250fa..9c9de7b 100644
      - name: Run bomdrift comment-suppress
        shell: bash
 -      run: ${{ github.action_path }}/entrypoint.sh
-+      run: "$GITHUB_ACTION_PATH/entrypoint.sh"
++      run: '"$GITHUB_ACTION_PATH/entrypoint.sh"'
        env:
          BASELINE_PATH: ${{ inputs.baseline-path }}
          VERIFY_SIGNATURES: ${{ inputs.verify-signatures }}
@@ -83,5 +67,5 @@ Locations:
 
 **Notes:**
 
-Pinned sigstore/cosign-installer to 398d4b0eeef1380460a10c8013a76f728fb906ac (v3). Swapped the inline ${{ github.action_path }} in the run step for a quoted "$GITHUB_ACTION_PATH/entrypoint.sh" (shell: bash). This re-applies the previous harden's security change. Nothing has been run yet. I checked the action for uses of the action's own ref or repository and found none.
+Pinned sigstore/cosign-installer to 398d4b0eeef1380460a10c8013a76f728fb906ac # v3. Replaced the inline ${{ github.action_path }} in run: with quoted "$GITHUB_ACTION_PATH/entrypoint.sh" (bash shell), re-applying the prior harden. No mirror ref/repository usage found in the action files.
 
