@@ -16,22 +16,23 @@ Action **Metbcy--bomdrift/v0.9.9** was hardened automatically. 4 finding(s) were
 
 ### unpinned-uses (severity: high)
 
-action.yml uses actions by mutable tag instead of a full 40-character commit SHA: 'uses: actions/checkout@v4' (twice), 'uses: anchore/sbom-action/download-syft@v0', 'uses: sigstore/cosign-installer@v3', 'uses: github/codeql-action/upload-sarif@v3'.
+These composite action steps pin actions to version tags, not 40-char commit SHAs: `uses: actions/checkout@v4` (twice), `uses: anchore/sbom-action/download-syft@v0`, `uses: sigstore/cosign-installer@v3`, `uses: github/codeql-action/upload-sarif@v3`.
 
 Locations:
 
-- `action.yml:320`
-- `action.yml:329`
-- `action.yml:341`
-- `action.yml:345`
+- `action.yml:276`
+- `action.yml:285`
+- `action.yml:298`
+- `action.yml:302`
+- `action.yml:366`
 
 ### script-injection (severity: high)
 
-Rule (a): a GitHub expression is placed directly inside a run: script in the 'Run bomdrift' step: 'run: ${{ github.action_path }}/entrypoint.sh'. Pass it through env instead (for example ACTION_PATH: ${{ github.action_path }}) and run "$ACTION_PATH/entrypoint.sh", or use the quoted "$GITHUB_ACTION_PATH/entrypoint.sh".
+Sub-rule (a): a GitHub Actions expression is placed directly inside a run: block: `run: ${{ github.action_path }}/entrypoint.sh`. Pass it through env instead and quote it, e.g. `run: "$GITHUB_ACTION_PATH/entrypoint.sh"`.
 
 Locations:
 
-- `action.yml:349`
+- `action.yml:306`
 
 ### prior-fix (severity: high)
 
@@ -99,5 +100,5 @@ Locations:
 
 **Notes:**
 
-I pinned every `uses:` in action.yml to a full commit SHA, with the tag kept as a comment: actions/checkout v4 (both places), anchore/sbom-action/download-syft v0, sigstore/cosign-installer v3 and github/codeql-action/upload-sarif v3. I also pinned cosign-installer the same way in comment-suppress/action.yml, which wasn't flagged but had the same problem. In the 'Run bomdrift' step of both action.yml files, I replaced the inline `${{ github.action_path }}/entrypoint.sh` with `'"$GITHUB_ACTION_PATH/entrypoint.sh"'`, as the previous harden did. I re-applied the previous change to entrypoint.sh: `resolve_tag` now uses the fixed upstream tag "v0.9.9" instead of `GITHUB_ACTION_REF`. On this mirror that variable names a mirror commit, which would have fallen back to downloading whatever bomdrift release is newest instead of v0.9.9. comment-suppress/entrypoint.sh already downloads upstream's latest release and never reads `GITHUB_ACTION_REF`, so I left it as upstream wrote it. Nothing was run or tested; these are file edits only.
+Pinned actions/checkout (x2), anchore/sbom-action/download-syft, sigstore/cosign-installer, github/codeql-action/upload-sarif to resolved commit SHAs. Replaced inline ${{ github.action_path }} in run: with quoted "$GITHUB_ACTION_PATH/entrypoint.sh". Re-applied prior fix in entrypoint.sh: resolve_tag now uses upstream ref v0.9.9 instead of the mirror's GITHUB_ACTION_REF for downloading release binaries.
 

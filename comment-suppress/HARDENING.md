@@ -16,19 +16,19 @@ Action **Metbcy--bomdrift--comment-suppress/v0.9.9** was hardened automatically.
 
 ### unpinned-uses (severity: high)
 
-action.yml uses a composite step pinned to a mutable tag, not a full 40-character commit SHA: `uses: sigstore/cosign-installer@v3`. Pin it to a commit SHA, e.g. `sigstore/cosign-installer@<sha> # v3`.
+action.yml composite step references an action by a mutable tag instead of a full 40-char commit SHA: `uses: sigstore/cosign-installer@v3`.
+
+Locations:
+
+- `action.yml:49`
+
+### script-injection (severity: high)
+
+Sub-rule (a): a GitHub Actions expression is interpolated directly into a run: block: `run: ${{ github.action_path }}/entrypoint.sh`. Use the GITHUB_ACTION_PATH env var instead, e.g. `run: "$GITHUB_ACTION_PATH/entrypoint.sh"`.
 
 Locations:
 
 - `action.yml:52`
-
-### script-injection (severity: high)
-
-Rule (a), direct expression interpolation: the 'Run bomdrift comment-suppress' step puts a GitHub Actions expression straight into its run: script: `run: ${{ github.action_path }}/entrypoint.sh`. Pass it through an env var or use the shell-provided path, and quote it: `run: "$GITHUB_ACTION_PATH/entrypoint.sh"`.
-
-Locations:
-
-- `action.yml:55`
 
 ### prior-fix (severity: high)
 
@@ -67,5 +67,5 @@ Locations:
 
 **Notes:**
 
-Pinned sigstore/cosign-installer to 398d4b0eeef1380460a10c8013a76f728fb906ac # v3. Replaced the inline ${{ github.action_path }} in run: with quoted "$GITHUB_ACTION_PATH/entrypoint.sh" (bash shell), re-applying the prior harden. No mirror ref/repository usage found in the action files.
+Pinned sigstore/cosign-installer@v3 to 398d4b0eeef1380460a10c8013a76f728fb906ac (# v3). Replaced run: ${{ github.action_path }}/entrypoint.sh with a quoted "$GITHUB_ACTION_PATH/entrypoint.sh" (shell: bash), re-applying the prior harden fix. No use of the action's own ref or repository found in the action files.
 
